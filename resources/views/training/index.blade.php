@@ -65,6 +65,10 @@
                                     <input type="number" step="0.5" min="0" max="500" name="exercises[{{ $key }}][weight_kg]" id="w-{{ $day }}-{{ $key }}" placeholder="Ej. 4" value="{{ old("exercises.$key.weight_kg") }}">
                                 </div>
                                 <div>
+                                    <label for="r-{{ $day }}-{{ $key }}">Reps por serie</label>
+                                    <input type="number" min="0" max="200" name="exercises[{{ $key }}][reps]" id="r-{{ $day }}-{{ $key }}" placeholder="Ej. 12" value="{{ old("exercises.$key.reps") }}">
+                                </div>
+                                <div>
                                     <label for="s-{{ $day }}-{{ $key }}">Series completadas</label>
                                     <select name="exercises[{{ $key }}][sets_completed]" id="s-{{ $day }}-{{ $key }}">
                                         @for ($s = 0; $s <= $e['sets']; $s++)
@@ -142,12 +146,10 @@
                         @foreach ($s->entries as $item)
                             <div style="margin-top:3px">
                                 <strong style="color:var(--ink)">{{ $item->exercise_name }}</strong>:
-                                @if (is_array($item->reps))
-                                    reps {{ implode(' - ', $item->reps) }}
-                                @else
-                                    {{ $item->sets_completed }} series
-                                    @if (!is_null($item->weight_kg)), {{ (float) $item->weight_kg }} kg @endif
-                                @endif
+                                @php $repsText = is_array($item->reps) ? implode(' - ', $item->reps) : $item->reps; @endphp
+                                {{ $item->sets_completed }} series
+                                @if (! is_null($repsText) && $repsText !== ''), reps {{ $repsText }} @endif
+                                @if (!is_null($item->weight_kg)), {{ (float) $item->weight_kg }} kg @endif
                             </div>
                         @endforeach
                     </div>

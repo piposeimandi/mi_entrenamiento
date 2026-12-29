@@ -112,6 +112,7 @@ class WorkoutController extends Controller
             'exercises' => ['array'],
             'exercises.*.weight_kg' => ['nullable', 'numeric', 'min:0', 'max:500'],
             'exercises.*.sets_completed' => ['nullable', 'integer', 'min:0', 'max:20'],
+            'exercises.*.reps' => ['nullable', 'integer', 'min:0', 'max:200'],
         ]);
 
         $routine = $validated['routine'];
@@ -141,10 +142,13 @@ class WorkoutController extends Controller
                 $input = $submittedExercises[$key] ?? [];
                 $sets = isset($input['sets_completed']) && $input['sets_completed'] !== '' ? (int) $input['sets_completed'] : 0;
 
+                $reps = isset($input['reps']) && $input['reps'] !== '' ? [(int) $input['reps']] : null;
+
                 $session->entries()->create([
                     'exercise_key' => $key,
                     'exercise_name' => $exercise['name'],
                     'sets_completed' => $sets,
+                    'reps' => $reps,
                     'weight_kg' => isset($input['weight_kg']) && $input['weight_kg'] !== '' ? $input['weight_kg'] : null,
                     'rest_seconds' => $exercise['rest'],
                 ]);

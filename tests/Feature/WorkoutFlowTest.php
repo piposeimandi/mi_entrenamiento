@@ -20,7 +20,7 @@ class WorkoutFlowTest extends TestCase
             'notes' => 'Todo bien, buena energía.',
             'pushups' => [9, 8, 7, 6, 5],
             'exercises' => [
-                'squat' => ['weight_kg' => 6.5, 'sets_completed' => 3],
+                'squat' => ['weight_kg' => 6.5, 'sets_completed' => 3, 'reps' => 15],
                 'bridge' => ['weight_kg' => '', 'sets_completed' => 2],
             ],
         ]);
@@ -37,8 +37,15 @@ class WorkoutFlowTest extends TestCase
         $this->assertDatabaseHas('workout_entries', [
             'exercise_key' => 'squat',
             'sets_completed' => 3,
+            'reps' => json_encode([15]),
             'weight_kg' => 6.5,
         ]);
+
+        $this->actingAs($user)->get('/dashboard?tab=historial')
+            ->assertOk()
+            ->assertSee('3 series')
+            ->assertSee('reps 15')
+            ->assertSee('6.5 kg');
 
         $this->assertDatabaseHas('workout_entries', [
             'exercise_key' => 'pushups',
