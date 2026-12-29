@@ -1,0 +1,93 @@
+# ==================================================================
+# .htaccess PARA public_html/ EN HOSTINGER
+# ==================================================================
+#
+# Este archivo va en public_html/. NO va dentro del proyecto.
+# La copia del repositorio esta en deploy/hostinger/htaccess-public-html.txt
+#
+# POR QUE EXISTE, Y POR QUE HAY QUE COPIARLO:
+#
+# La herramienta Git de Hostinger exige que el directorio de instalacion este
+# COMPLETAMENTE VACIO. Por eso el proyecto no se puede clonar en public_html/
+# sino en public_html/mi-entrenamiento/, y por eso este archivo y el index.php se
+# escriben a mano, una sola vez, en la raiz del docroot.
+#
+# El proyecto queda DENTRO del area servible por HTTP, y ahi el .htaccess de
+# Laravel alcanza y sobra: solo reescribe a index.php lo que NO es un archivo
+# real (`RewriteCond %{REQUEST_FILENAME} !-f`). Un GET /.env encuentra un
+# archivo real, no se reescribe, y Apache lo sirve. Es decir: sin las reglas
+# de deny de este archivo, el .env - con las credenciales de la base de
+# produccion - es descargable.
+#
+# Lo que hace este archivo, en orden:
+#   1. deny de mi-entrenamiento/            -> el proyecto nunca se sirve
+#   2. deny de archivos con punto -> .env, .env.backup, .git
+#   3. deny de archivos sueltos   -> artisan, composer.json, version.json
+#   4. las reglas de Laravel      -> todo lo demas va al front controller
+#
+# Los assets (css, js, fonts, build) NO pasan por aca: son symlinks en la
+# raiz del docroot que apuntan a mi-entrenamiento/public/<carpeta>. Son archivos reales,
+# asi que la regla 4 los deja servirse.
+#
+# Si un dia cambia el .htaccess del proyecto (public/.htaccess), la seccion 4
+# de este archivo hay que actualizarla a mano.
+# ==================================================================
+
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # --- 1. El proyecto no se sirve bajo ninguna circunstancia ----------
+    RewriteRule ^mi-entrenamiento($|/) - [F,L]
+
+    # --- 2. Archivos que empiezan con punto ------------------------------
+    # Cubre .env y .env.backup si llegaran sueltos en el docroot.
+    # (.well-known queda fuera a proposito: es donde vive ACME/SSL.)
+    RewriteRule (^|/)\.(?!well-known) - [F,L]
+
+    # --- 3. Archivos sueltos que no deberían estar ----------------------
+    RewriteRule ^(artisan|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|version\.json)$ - [F,L]
+
+    # --- 4. A partir de aca, las reglas de Laravel ----------------------
+    # Copia de public/.htaccess. No modificar el orden ni las condiciones.
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Handle X-XSRF-Token Header
+    RewriteCond %{HTTP:x-xsrf-token} .
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:x-xsrf-token}]
+
+    # Redirect Trailing Slashes If Not A Folder...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # Send Requests To Front Controller...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# ==================================================================
+# Defensa extra: los archivos declarados tambien por nombre, no solo
+# por regla de rewrite. Sirve para el caso de que mod_rewrite este
+# deshabilitado: si lo esta, esta parte sola todavia los frena.
+#
+# Require all denied es Apache 2.4 y Order/Deny es 2.2. Hostinger puede
+# correr cualquiera de los dos segun el plan, y sin el segundo el deny
+# se queda sin efecto.
+# ==================================================================
+<FilesMatch "^(?:\.env|\.env\..*|composer\.(json|lock)|phpunit\.xml|version\.json)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

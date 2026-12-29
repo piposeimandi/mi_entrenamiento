@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17231d">
+<title>Mi entrenamiento</title>
+<style>
+:root{--bg:#f4f6f2;--card:#fff;--ink:#17231d;--muted:#68756d;--accent:#24764b;--line:#e1e8e1;--soft:#eaf3ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#17231d;color:#fff;padding:22px 18px 18px}header .sub{color:#c5d2c8;font-size:13px}h1{font-size:25px;margin:4px 0}main{max-width:760px;margin:auto;padding:16px 14px 90px}
+nav{display:flex;gap:8px;margin:14px 0;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+button,.tab{border:0;border-radius:12px;padding:11px 14px;font:inherit;font-weight:650;cursor:pointer}
+.tab{background:#e6ece6;color:var(--ink);flex:1}.tab.active{background:var(--accent);color:white}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 10px #10201008}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.muted{color:var(--muted);font-size:13px}
+.pill{display:inline-block;background:var(--soft);color:#24633e;padding:4px 9px;border-radius:20px;font-size:12px;font-weight:700}
+h2{font-size:20px;margin:5px 0 10px}h3{font-size:17px;margin:0 0 6px}.exercise{display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:center}
+.art{background:#eef3ee;border-radius:14px;display:grid;place-items:center;height:84px}
+.art svg{width:76px;height:76px}.btn{background:var(--accent);color:white;width:100%;margin-top:10px}.btn.secondary{background:#e8eee8;color:var(--ink)}.btn.small{width:auto;padding:8px 12px;margin:0}
+input,select{font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;background:white;color:var(--ink)}
+label{font-size:13px;color:var(--muted);display:block;margin:8px 0 4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f1f5f1;border-radius:12px;padding:12px}.stat strong{font-size:22px;display:block}
+.hidden{display:none!important}.steps{padding-left:20px}.steps li{margin:7px 0}.check{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}.check input{width:auto}
+footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:9px 14px;text-align:center;color:var(--muted);font-size:12px}
+textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+@media(min-width:600px){.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cards .card{margin:0 0 12px}}
+</style>
+</head>
+<body>
+<header><div class="sub">PLAN PERSONAL · CASA · MANCUERNAS REGULABLES</div><h1>Mi entrenamiento</h1><div class="sub">Rutinas simples, técnica y progreso.</div></header>
+<main>
+<nav>
+<button class="tab active" data-tab="hoy">Entrenar</button>
+<button class="tab" data-tab="biblioteca">Ejercicios</button>
+<button class="tab" data-tab="historial">Progreso</button>
+</nav>
+<section id="hoy">
+ <div class="row"><div><div class="muted">PLAN SEMANAL · FLEXIONES + COMPLEMENTOS</div><h2 id="routineTitle">Lunes · Piernas</h2></div><select id="routine" style="width:145px"><option value="Lunes">Lunes</option><option value="Miércoles">Miércoles</option><option value="Viernes">Viernes</option></select></div>
+ <div class="card"><div class="row"><strong>Antes de empezar</strong><span class="pill">30–40 min</span></div><p class="muted">Tu programa de flexiones se mantiene tal como aparece en la captura (semana 15). Hacé 5 minutos de movilidad suave. Descansá según lo indicado en flexiones y 60–90 segundos en los otros ejercicios. No entrenes con dolor.</p></div>
+ <div id="routineList"></div>
+ <div class="card">
+  <h3>Cómo te sentiste</h3><label>Molestias o comentarios (opcional)</label><textarea id="sessionNotes" placeholder="Ej.: todo bien; sentí tensión en la espalda..."></textarea>
+  <button class="btn" id="saveSession">Guardar entrenamiento</button>
+ </div>
+</section>
+<section id="biblioteca" class="hidden">
+ <h2>Biblioteca de ejercicios</h2><p class="muted">Elegí un ejercicio para consultar cómo hacerlo y qué cuidar.</p><div id="libraryList"></div>
+</section>
+<section id="historial" class="hidden">
+ <h2>Tu progreso</h2><div class="grid"><div class="stat"><span class="muted">Sesiones guardadas</span><strong id="sessionsCount">0</strong></div><div class="stat"><span class="muted">Último entrenamiento</span><strong id="lastDate" style="font-size:15px">—</strong></div></div>
+ <div class="card"><h3>Historial</h3><div id="historyList" class="muted">Todavía no hay sesiones guardadas.</div></div>
+ <div class="card"><h3>Medidas corporales (opcional)</h3><div class="grid"><div><label>Peso (kg)</label><input id="weight" type="number" step=".1" placeholder="Ej. 65"></div><div><label>Cintura (cm)</label><input id="waist" type="number" step=".1" placeholder="Ej. 84"></div></div><button class="btn" id="saveMeasures">Guardar medidas</button><div id="measureMsg" class="muted"></div></div>
+ <button class="btn secondary" id="exportData">Exportar mis datos (JSON)</button>
+</section>
+</main><footer>Los datos quedan guardados en este navegador de este dispositivo.</footer>
+<script>
+const exercises={
+ squat:{name:"Sentadilla con mancuerna",muscles:"Cuádriceps y glúteos",sets:3,reps:"10–12",rest:90,weight:"Empezá sin peso o con una carga liviana.",how:["Sostené una mancuerna cerca del pecho, o practicá primero sin peso.","Separá los pies aproximadamente al ancho de hombros; puntas levemente hacia afuera.","Llevá la cadera hacia abajo y atrás, flexionando las rodillas.","Bajá solo hasta donde mantengas equilibrio y una postura cómoda.","Empujá el piso con todo el pie para volver a pararte."],care:["No dejes que las rodillas se metan hacia adentro.","No levantes los talones ni fuerces profundidad.","Mantené el tronco firme; no redondees la espalda."]},
+ floor:{name:"Press de pecho en el suelo",muscles:"Pectorales y tríceps",sets:3,reps:"8–12",rest:90,weight:"Carga liviana que controles sin arquear la espalda.",how:["Acostate boca arriba con rodillas flexionadas y pies apoyados.","Sostené una mancuerna en cada mano, codos apoyados cerca del suelo y algo separados del torso.","Empujá las mancuernas hacia arriba sin chocarlas.","Bajá despacio hasta que los brazos superiores contacten suavemente el piso."],care:["No rebotes los codos contra el suelo.","No arquees exageradamente la zona lumbar.","Si molesta el hombro, detené el movimiento."]},
+ bridge:{name:"Puente de glúteos",muscles:"Glúteos y parte posterior de las piernas",sets:2,reps:"12–15",rest:60,weight:"Primero sin peso.",how:["Acostate boca arriba con rodillas flexionadas y pies apoyados al ancho de caderas.","Apoyá los brazos a los costados y activá suavemente el abdomen.","Empujá con los pies y elevá la pelvis hasta formar una línea cómoda entre hombros, cadera y rodillas.","Bajá despacio sin dejarte caer."],care:["No arquees la zona lumbar al subir.","No empujes con el cuello.","Si provoca dolor de espalda, detenete."]},
+ row:{name:"Remo con mancuerna",muscles:"Espalda y bíceps",sets:3,reps:"10–12 por lado",rest:90,weight:"Empezá liviano y sin balancear el tronco.",how:["Apoyá una mano en una silla firme y estable; retrasá un poco los pies.","Inclinate desde la cadera manteniendo la espalda cómoda y larga.","Con la otra mano, llevá la mancuerna hacia la cadera.","Bajá lento y repetí. Hacé ambos lados."],care:["No gires el tronco para levantar más peso.","No tires del hombro hacia la oreja.","Si la posición inclinada molesta la espalda, suspendé y consultá una variante."]},
+ lateral:{name:"Elevación lateral",muscles:"Hombros (deltoides)",sets:2,reps:"10–12",rest:60,weight:"Muy liviano: suele requerir menos peso que otros ejercicios.",how:["Parate con una mancuerna liviana en cada mano, brazos a los costados.","Flexioná apenas los codos.","Elevá los brazos hacia los lados hasta una altura cómoda, como máximo cerca de los hombros.","Bajá lentamente sin dejar caer las mancuernas."],care:["No te impulses ni balancees el cuerpo.","No subas los hombros hacia las orejas.","No hace falta subir más alto que los hombros."]},
+ deadbug:{name:"Dead bug (bicho muerto)",muscles:"Abdominales y estabilidad del tronco",sets:2,reps:"6–10 por lado",rest:45,weight:"Sin peso.",how:["Acostate boca arriba; levantá brazos hacia el techo y piernas con rodillas flexionadas.","Activá suavemente el abdomen, sin contener la respiración.","Estirá despacio una pierna y el brazo contrario, solo hasta donde controles la espalda.","Volvé al centro y alterná los lados."],care:["No fuerces la zona lumbar contra el piso.","Acortá el recorrido si la espalda se arquea o molesta.","Respirá durante todo el ejercicio."]},
+ hinge:{name:"Peso muerto rumano con mancuernas",muscles:"Glúteos e isquiotibiales",sets:3,reps:"8–12",rest:90,weight:"Primero practicá el gesto sin peso; progresá con mucha cautela.",how:["Parate con pies al ancho de caderas y mancuernas delante de los muslos.","Flexioná apenas las rodillas y llevá la cadera hacia atrás.","Dejá que las mancuernas bajen cerca de las piernas, manteniendo la espalda en posición cómoda.","Frená cuando sientas tensión detrás de los muslos, sin buscar tocar el piso.","Empujá la cadera hacia adelante para volver a pararte."],care:["No redondees la espalda ni bajes más de lo que controlás.","El movimiento nace en la cadera, no en las rodillas.","Por tus antecedentes de molestia lumbar, dejalo pendiente hasta comprobar tolerancia con una versión sin carga; si provoca dolor, no lo hagas."]},
+ press:{name:"Press de hombros",muscles:"Hombros y tríceps",sets:2,reps:"8–10",rest:90,weight:"Muy liviano al principio.",how:["Parate firme, con abdomen suavemente activo.","Sostené las mancuernas a la altura de los hombros.","Empujá hacia arriba sin arquear la espalda.","Bajá controladamente hasta la posición inicial."],care:["No arquees la zona lumbar para completar la repetición.","No bloquees bruscamente los codos.","Si genera tensión en cuello u hombros, suspendé."]},
+ lunge:{name:"Zancada hacia atrás",muscles:"Piernas y glúteos",sets:2,reps:"8 por pierna",rest:90,weight:"Empezá sin peso y con apoyo cercano para equilibrio.",how:["Parate con pies separados al ancho de caderas, cerca de una pared o silla estable.","Llevá un pie hacia atrás y bajá solo un poco, manteniendo el equilibrio.","Empujá con el pie delantero para volver.","Alterná las piernas."],care:["Usá un recorrido corto al principio.","Mantené la rodilla delantera alineada con el pie.","No agregues mancuernas hasta dominar el equilibrio."]},
+ curl:{name:"Curl de bíceps",muscles:"Bíceps",sets:2,reps:"10–12",rest:60,weight:"Liviano y sin dolor en el antebrazo.",how:["Parate con los brazos a los costados y palmas hacia adelante.","Flexioná los codos para acercar las mancuernas a los hombros.","Bajá despacio hasta casi estirar los brazos.","Mantené los codos cerca del cuerpo."],care:["No balancees el tronco.","No dobles las muñecas.","Por tu antecedente de debilidad en el antebrazo izquierdo, usá poca carga y frená si aparece dolor, hormigueo o pérdida de fuerza."]},
+ bird:{name:"Bird dog (brazo y pierna contrarios)",muscles:"Estabilidad del tronco y glúteos",sets:2,reps:"6–10 por lado",rest:45,weight:"Sin peso.",how:["Ponete en cuatro apoyos, manos debajo de hombros y rodillas debajo de caderas.","Activá suavemente el abdomen y mantené la espalda cómoda.","Estirá un brazo y la pierna contraria sin girar la pelvis.","Volvé despacio y cambiá de lado."],care:["No eleves la pierna más allá de la línea del cuerpo.","Evitá hundir o redondear la espalda.","Hacé el movimiento corto si perdés estabilidad."]}
+};
+const routines={
+ "Lunes":["squat","bridge"],
+ "Miércoles":["row","bird"],
+ "Viernes":["lateral","deadbug"]
+};
+const pushupPlan={
+ "Lunes":{label:"Día 1",reps:[9,8,7,6,5],rest:"1:00"},
+ "Miércoles":{label:"Día 2",reps:[10,8,8,7,6],rest:"1:30"},
+ "Viernes":{label:"Día 3",reps:[9,9,8,8,8],rest:"2:00"}
+};
+let current="Lunes", session=[];
+const $=id=>document.getElementById(id);
+function icon(){return `<svg viewBox="0 0 100 100" fill="none" stroke="#286b46" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="18" r="9" fill="#c7dfcd"/><path d="M50 28 L50 56 M50 37 L29 48 M50 37 L70 47 M50 56 L35 79 M50 56 L67 79"/><path d="M20 48h18 M63 47h18" stroke-width="3"/></svg>`}
+function exerciseCard(key,library=false){
+ const e=exercises[key];return `<div class="card"><div class="exercise"><div class="art">${icon()}</div><div><h3>${e.name}</h3><div class="muted">${e.muscles}</div>${library?'<span class="pill">Ver instrucciones</span>':`<div class="muted">${e.sets} series · ${e.reps} reps · ${e.rest}s descanso</div>`}</div></div>${library?`<button class="btn secondary" onclick="showDetail('${key}')">Cómo hacerlo</button>`:`<div class="grid"><div><label>Peso total (kg)</label><input type="number" step=".5" min="0" id="w-${key}" placeholder="Ej. 4"></div><div><label>Series completadas</label><select id="s-${key}">${Array.from({length:e.sets+1},(_,i)=>`<option value="${i}" ${i===0?'selected':''}>${i}</option>`).join("")}</select></div></div><div class="muted" style="margin-top:8px">Carga orientativa: ${e.weight}</div><button class="btn secondary" onclick="showDetail('${key}')">Ver explicación</button>`}</div>`
+}
+function renderRoutine(){
+ current=$("routine").value;
+ const p=pushupPlan[current];
+ $("routineTitle").textContent=current+" · "+({"Lunes":"Piernas","Miércoles":"Espalda","Viernes":"Hombros y abdomen"}[current]);
+ const pushCard=`<div class="card"><div class="row"><h3>Tu programa de flexiones</h3><span class="pill">Semana 15</span></div><p class="muted">${p.label} · Flexiones tradicionales · Descanso entre series: ${p.rest}</p><div class="grid">${p.reps.map((r,i)=>`<div><label>Serie ${i+1} · objetivo ${r}</label><input type="number" min="0" max="100" id="push-${i}" value="${r}"></div>`).join("")}</div><p class="muted">Registrá las repeticiones reales. No agregues repeticiones cortas al final si perdés la técnica.</p></div>`;
+ $("routineList").innerHTML=pushCard+routines[current].map(k=>exerciseCard(k)).join("");
+}
+function showDetail(k){const e=exercises[k];$("detailModal")?.remove();let d=document.createElement("div");d.id="detailModal";d.style.cssText="position:fixed;inset:0;background:#0008;z-index:10;overflow:auto;padding:18px";d.innerHTML=`<div style="background:white;color:#17231d;border-radius:18px;padding:20px;max-width:600px;margin:20px auto"><div class="row"><h2>${e.name}</h2><button class="btn small" onclick="document.getElementById('detailModal').remove()">Cerrar</button></div><div class="art" style="height:110px">${icon()}</div><p><b>Músculos:</b> ${e.muscles}</p><p><b>Cómo hacerlo</b></p><ol class="steps">${e.how.map(x=>`<li>${x}</li>`).join("")}</ol><p><b>Cuidados y errores frecuentes</b></p><ul class="steps">${e.care.map(x=>`<li>${x}</li>`).join("")}</ul><p class="muted">Las ilustraciones son esquemáticas. Si el ejercicio provoca dolor, detenete; no busques atravesarlo.</p></div>`;document.body.appendChild(d)}
+function renderLibrary(){$("libraryList").innerHTML=["squat","bridge","row","lateral","deadbug","bird","floor","hinge","press","lunge","curl"].map(k=>exerciseCard(k,true)).join("")}
+function getData(){try{return JSON.parse(localStorage.getItem("trainingLog")||'{"sessions":[],"measures":[]}')}catch(e){return {sessions:[],measures:[]}}}
+function saveData(d){localStorage.setItem("trainingLog",JSON.stringify(d))}
+$("routine").addEventListener("change",renderRoutine);
+$("saveSession").onclick=()=>{let d=getData();let items=[{name:"Flexiones",reps:[0,1,2,3,4].map(i=>$("push-"+i)?.value||"0"),rest:pushupPlan[current].rest},...routines[current].map(k=>({name:exercises[k].name,weight:$("w-"+k)?.value||"",sets:$("s-"+k)?.value||"0"}))];d.sessions.unshift({date:new Date().toLocaleString("es-AR"),routine:current,items,notes:$("sessionNotes").value});saveData(d);$("sessionNotes").value="";alert("Entrenamiento guardado en este dispositivo.");renderHistory()};
+function renderHistory(){let d=getData();$("sessionsCount").textContent=d.sessions.length;$("lastDate").textContent=d.sessions[0]?.date?.split(",")[0]||"—";$("historyList").innerHTML=d.sessions.length?d.sessions.map(s=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>Rutina ${s.routine}</b> · ${s.date}<div class="muted">${s.items.map(i=>`${i.name}: ${i.sets} series${i.weight?`, ${i.weight} kg`:""}`).join(" · ")}</div>${s.notes?`<div>${s.notes}</div>`:""}</div>`).join(""):"Todavía no hay sesiones guardadas."}
+$("saveMeasures").onclick=()=>{let d=getData();d.measures.unshift({date:new Date().toLocaleDateString("es-AR"),weight:$("weight").value,waist:$("waist").value});saveData(d);$("measureMsg").textContent="Medidas guardadas en este dispositivo."};
+$("exportData").onclick=()=>{let blob=new Blob([JSON.stringify(getData(),null,2)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="mi-entrenamiento-datos.json";a.click();URL.revokeObjectURL(a.href)};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));["hoy","biblioteca","historial"].forEach(id=>$(id).classList.toggle("hidden",id!==b.dataset.tab));if(b.dataset.tab==="historial")renderHistory()});
+renderRoutine();renderLibrary();renderHistory();
+</script>
+</body></html>
