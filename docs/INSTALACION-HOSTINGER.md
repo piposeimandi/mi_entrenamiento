@@ -15,7 +15,7 @@ La idea es simple:
 ## 1. Lo que necesitás tener a mano
 
 - Una cuenta de **Hostinger** con dominio o subdominio activo (y acceso a hPanel).
-- El repositorio de GitHub: `https://github.com/piposeimandi/mi_entrnamiento` (o tu fork/copia).
+- El repositorio de GitHub: `https://github.com/piposeimandi/mi_entrenamiento` (o tu fork/copia).
 - Acceso al proyecto en tu computadora **solo** para generar una clave `APP_KEY` y, si querés, para subir cambios a GitHub.
 
 > Importante: el repo tiene que ser accesible por Hostinger. Si es privado, configurá las credenciales/deploy key que pida hPanel al conectar Git.
@@ -58,7 +58,7 @@ En hPanel:
 
 1. En hPanel entrá a **Avanzado → Git** (o *Acceso Git*).
 2. Creá un repositorio nuevo con:
-   - **Repositorio:** la URL de tu repo de GitHub (`https://github.com/piposeimandi/mi_entrnamiento.git`).
+   - **Repositorio:** la URL de tu repo de GitHub (`https://github.com/piposeimandi/mi_entrenamiento.git`).
    - **Rama:** `hostinger`.
    - **Directorio de instalación:** `public_html/mi-entrenamiento`.
 3. El directorio tiene que estar **vacío** antes de conectar.
