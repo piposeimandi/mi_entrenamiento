@@ -13,7 +13,7 @@ El despliegue sigue el **molde operativo Hostinger sin SSH**: push a la rama `ho
 - **App para usuarios (mobile-first, instalable como PWA)**
   - Registro abierto con verificación de correo electrónico. El **primer usuario registrado** queda como admin y verificado (bootstrap sin consola).
   - Rutinas por día (Lunes / Miércoles / Viernes) con programa de flexiones y mancuernas.
-  - **Progresión automática promediada**: los objetivos de reps, peso y flexiones salen del techo del promedio de las últimas 3 sesiones del usuario. Si hace siempre lo mismo se mantiene; si un día hace una repetición más (o sube 0.5 kg), el siguiente objetivo sube a ese promedio; un día flojo suaviza en vez de tirar el objetivo al piso. Los valores se precargan en el formulario.
+  - **Progresión automática promediada**: los objetivos de reps, peso y flexiones salen del promedio de las últimas 3 sesiones del usuario, redondeado al valor más cercano (10,5 sube a 11). Si hace siempre lo mismo se mantiene; un día flojo suaviza en vez de tirar el objetivo al piso. Los valores se precargan en el formulario.
   - Biblioteca de ejercicios con explicaciones y cuidados.
   - Progreso: historial de sesiones, medidas corporales (peso / cintura) y **Exportar mis datos (JSON)**.
   - Perfil: nombre, email, contraseña, peso actual, zona horaria y eliminación de cuenta.

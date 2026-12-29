@@ -13,7 +13,7 @@
         <ul style="margin:8px 0 0 18px; line-height:1.7">
             <li><strong>Entrenar:</strong> elegí la rutina del día, tildá los ejercicios que hiciste, cargá series/reps/peso y tocá <em>Guardar entrenamiento</em>.</li>
             <li><strong>Ejercicios:</strong> tocá un ejercicio para ver cómo hacerlo y cuánto descansar.</li>
-            <li><strong>Progresión automática:</strong> los objetivos de reps, peso y flexiones salen del promedio de tus últimas 3 sesiones (redondeado hacia arriba). Si hacés siempre lo mismo, el objetivo se mantiene; si un día hacés una repetición más (o subís 0.5 kg), el siguiente objetivo sube a ese nuevo promedio; si un día rendís menos, el promedio suaviza la caída y no cae al piso.</li>
+            <li><strong>Progresión automática:</strong> los objetivos de reps, peso y flexiones salen del promedio de tus últimas 3 sesiones, redondeado al valor más cercano. Si hacés siempre lo mismo, el objetivo se mantiene; recién sube cuando el promedio alcanza el medio punto (ej. 10,5 sube a 11); si un día rendís menos, el promedio suaviza la caída y no cae al piso.</li>
             <li><strong>Progreso:</strong> ves el historial de sesiones y tus medidas (peso/cintura). Podés bajar todo en <em>Exportar mis datos (JSON)</em>.</li>
             <li><strong>Perfil:</strong> cambiá tu nombre, correo, contraseña, peso, zona horaria y los recordatorios.</li>
         </ul>

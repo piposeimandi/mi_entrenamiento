@@ -24,7 +24,7 @@
 
         <div class="card">
             <div class="row"><strong>Antes de empezar</strong><span class="pill">30–40 min</span></div>
-            <p class="muted">Tus objetivos salen del promedio de tus últimas 3 sesiones (redondeado para arriba): si hacés siempre lo mismo, se mantienen; si un día hacés una repetición más, el siguiente objetivo sube a ese promedio; si un día rendís menos, no cae al piso. Hacé 5 minutos de movilidad suave y descansá según lo indicado. No entrenes con dolor.</p>
+            <p class="muted">Tus objetivos salen del promedio de tus últimas 3 sesiones (redondeado al más cercano): si hacés siempre lo mismo, se mantienen; recién suben cuando el promedio alcanza el medio punto (ej. 10,5 sube a 11); si un día rendís menos, no caen al piso. Hacé 5 minutos de movilidad suave y descansá según lo indicado. No entrenes con dolor.</p>
         </div>
 
         <form method="POST" action="{{ route('workouts.store') }}" id="workoutForm">
@@ -45,7 +45,7 @@
                                 </div>
                             @endforeach
                         </div>
-                        <p class="muted">Registrá las repeticiones reales. El próximo objetivo es el promedio de tus últimas 3 sesiones (hacia arriba).</p>
+                        <p class="muted">Registrá las repeticiones reales. El próximo objetivo es el promedio de tus últimas 3 sesiones (redondeado al más cercano).</p>
                     </div>
 
                     @foreach ($keys as $key)

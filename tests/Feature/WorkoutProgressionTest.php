@@ -44,7 +44,7 @@ class WorkoutProgressionTest extends TestCase
 
         $squat = app(WorkoutProgression::class)->forUser($user)['exercises']['squat'];
 
-        // Promedio (12 + 12 + 8) / 3 = 10.67 -> techo 11, no 8 ni 20.
+        // Promedio (12 + 12 + 8) / 3 = 10.67 -> redondeo 11, no 8 ni 20.
         $this->assertSame(11, $squat['reps']);
         $this->assertEquals(4.0, $squat['weight_kg']);
         $this->assertTrue($squat['has_history']);
@@ -66,11 +66,11 @@ class WorkoutProgressionTest extends TestCase
         $this->assertEquals(5.0, $squat['weight_kg']);
     }
 
-    public function test_one_extra_rep_raises_the_next_target_to_the_average_and_then_holds_it(): void
+    public function test_target_rises_only_when_the_average_reaches_the_half_point(): void
     {
         $user = User::factory()->create();
 
-        // Dos dias en 10 y uno en 11 -> promedio 10.33 -> objetivo 11.
+        // Dos dias en 10 y uno en 11 -> promedio 10.33 -> todavia da 10.
         $this->addSession($user, 'Lunes', now()->subDays(4), [
             'squat' => ['reps' => [10], 'weight_kg' => 5, 'sets_completed' => 3],
         ]);
@@ -81,10 +81,17 @@ class WorkoutProgressionTest extends TestCase
             'squat' => ['reps' => [11], 'weight_kg' => 5, 'sets_completed' => 3],
         ]);
 
+        $this->assertSame(10, app(WorkoutProgression::class)->forUser($user)['exercises']['squat']['reps']);
+
+        // Otro dia en 11: 10, 11, 11 -> promedio 10.67 -> recien ahi sube a 11.
+        $this->addSession($user, 'Lunes', now()->subDay(), [
+            'squat' => ['reps' => [11], 'weight_kg' => 5, 'sets_completed' => 3],
+        ]);
+
         $this->assertSame(11, app(WorkoutProgression::class)->forUser($user)['exercises']['squat']['reps']);
 
-        // Al tercer dia sosteniendo 11, el objetivo sigue en 11 (no sube solo).
-        $this->addSession($user, 'Lunes', now()->subDay(), [
+        // Sosteniendo 11, el objetivo se mantiene en 11 (no sube solo).
+        $this->addSession($user, 'Lunes', now(), [
             'squat' => ['reps' => [11], 'weight_kg' => 5, 'sets_completed' => 3],
         ]);
 
@@ -97,7 +104,7 @@ class WorkoutProgressionTest extends TestCase
     {
         $user = User::factory()->create();
 
-        // Pesos 5, 5 y 4 -> promedio 4.67 -> techo al medio kilo 5.0.
+        // Pesos 5, 5 y 4 -> promedio 4.67 -> redondeo al medio kilo 4.5.
         foreach ([5, 5, 4] as $i => $weight) {
             $this->addSession($user, 'Lunes', now()->subDays(10 - $i), [
                 'squat' => ['reps' => [12], 'weight_kg' => $weight, 'sets_completed' => 3],
@@ -105,9 +112,9 @@ class WorkoutProgressionTest extends TestCase
         }
 
         $squat = app(WorkoutProgression::class)->forUser($user)['exercises']['squat'];
-        $this->assertEquals(5.0, $squat['weight_kg']);
+        $this->assertEquals(4.5, $squat['weight_kg']);
 
-        // Un dia con 5, 5 y 6 -> promedio 5.33 -> techo al medio kilo 5.5.
+        // Un dia con 5, 5 y 6 -> promedio 5.33 -> redondeo al medio kilo 5.5.
         $user2 = User::factory()->create();
         foreach ([5, 5, 6] as $i => $weight) {
             $this->addSession($user2, 'Lunes', now()->subDays(10 - $i), [
@@ -134,8 +141,8 @@ class WorkoutProgressionTest extends TestCase
 
         $pushups = app(WorkoutProgression::class)->forUser($user)['pushups']['Lunes'];
 
-        // Promedios 8.67, 8, 7.33, 6.67, 6 -> techo 9, 8, 8, 7, 6 (no cae a 6).
-        $this->assertSame([9, 8, 8, 7, 6], $pushups);
+        // Promedios 8.67, 8, 7.33, 6.67, 6 -> redondeo 9, 8, 7, 7, 6 (no cae a 6).
+        $this->assertSame([9, 8, 7, 7, 6], $pushups);
     }
 
     public function test_other_users_history_does_not_affect_suggestions(): void
@@ -160,8 +167,8 @@ class WorkoutProgressionTest extends TestCase
     {
         $user = User::factory()->create();
 
-        // 12, 12 y 13 reps -> 13; 5, 5 y 6 kg -> 5.5.
-        foreach ([12, 12, 13] as $i => $reps) {
+        // 12, 13 y 13 reps -> promedio 12.67 -> 13; 5, 5 y 6 kg -> 5.5.
+        foreach ([12, 13, 13] as $i => $reps) {
             $this->addSession($user, 'Lunes', now()->subDays(5 - $i), [
                 'squat' => ['reps' => [$reps], 'weight_kg' => [5, 5, 6][$i], 'sets_completed' => 3],
             ]);

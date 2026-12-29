@@ -13,10 +13,10 @@ class WorkoutProgression
 
     /**
      * Calcula los objetivos sugeridos para el usuario a partir del promedio de
-     * sus ultimas sesiones (techo del promedio). Si el usuario hace siempre lo
-     * mismo, el objetivo se mantiene; si un dia hace una repeticion mas (o sube
-     * la carga), el siguiente objetivo sube a ese promedio. Un dia flojo no
-     * tira el objetivo al piso.
+     * sus ultimas sesiones, redondeado al valor mas cercano (medio punto hacia
+     * arriba). Si hace siempre lo mismo, el objetivo se mantiene; recien sube
+     * cuando el promedio alcanza el siguiente medio punto (ej. 10.5 -> 11). Un
+     * dia flojo no tira el objetivo al piso.
      *
      * @return array{
      *     pushups: array<string, list<int>>,
@@ -91,15 +91,15 @@ class WorkoutProgression
                     : null;
 
                 $targetReps = $averageReps !== null
-                    ? max($programMin, min(200, (int) ceil($averageReps)))
+                    ? max($programMin, min(200, (int) round($averageReps)))
                     : $programMin;
 
                 $targetWeight = null;
 
                 if ($weightHistory !== []) {
                     $averageWeight = array_sum($weightHistory) / count($weightHistory);
-                    // Techo al medio kilo: 5,5,6 -> 5.5; 5,5,4 -> 5.0.
-                    $targetWeight = ceil(($averageWeight * 2) - 0.000001) / 2;
+                    // Redondeo al medio kilo mas cercano: 5,5,6 -> 5.5; 5,5,4 -> 4.5.
+                    $targetWeight = round($averageWeight * 2) / 2;
 
                     if ($targetWeight <= 0) {
                         $targetWeight = null;
@@ -178,7 +178,7 @@ class WorkoutProgression
             }
 
             $average = array_sum($values) / count($values);
-            $targets[] = min(100, max($baseReps, (int) ceil($average)));
+            $targets[] = min(100, max($baseReps, (int) round($average)));
         }
 
         return $targets;
