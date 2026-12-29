@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\PushNotificationService;
+use App\Services\WorkoutProgression;
 use App\Support\TrainingProgram;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -13,7 +14,7 @@ use Illuminate\View\View;
 
 class WorkoutController extends Controller
 {
-    public function index(Request $request, PushNotificationService $push): View
+    public function index(Request $request, PushNotificationService $push, WorkoutProgression $progression): View
     {
         $user = $request->user();
 
@@ -53,6 +54,7 @@ class WorkoutController extends Controller
             'libraryKeys' => TrainingProgram::libraryKeys(),
             'pushPublicKey' => $push->publicKey(),
             'pushPlatformEnabled' => $push->isPlatformEnabled(),
+            'progression' => $progression->forUser($user),
             'activeTab' => in_array($request->query('tab'), ['hoy', 'biblioteca', 'historial', 'perfil'], true)
                 ? $request->query('tab')
                 : 'hoy',

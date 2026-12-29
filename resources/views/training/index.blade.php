@@ -24,7 +24,7 @@
 
         <div class="card">
             <div class="row"><strong>Antes de empezar</strong><span class="pill">30–40 min</span></div>
-            <p class="muted">Tu programa de flexiones se mantiene en semana 15. Hacé 5 minutos de movilidad suave. Descansá según lo indicado en flexiones y 60–90 segundos en los otros ejercicios. No entrenes con dolor.</p>
+            <p class="muted">Tus objetivos salen del promedio de tus últimas 3 sesiones (redondeado para arriba): si hacés siempre lo mismo, se mantienen; si un día hacés una repetición más, el siguiente objetivo sube a ese promedio; si un día rendís menos, no cae al piso. Hacé 5 minutos de movilidad suave y descansá según lo indicado. No entrenes con dolor.</p>
         </div>
 
         <form method="POST" action="{{ route('workouts.store') }}" id="workoutForm">
@@ -35,21 +35,21 @@
                 @php $p = $pushupPlan[$day]; @endphp
                 <div class="day-panel {{ $day !== old('routine', 'Lunes') ? 'hidden' : '' }}" data-day="{{ $day }}">
                     <div class="card">
-                        <div class="row"><h3>Tu programa de flexiones</h3><span class="pill">Semana 15</span></div>
+                        <div class="row"><h3>Tu programa de flexiones</h3><span class="pill">Promedio 3 sesiones</span></div>
                         <p class="muted">{{ $p['label'] }} · Flexiones tradicionales · Descanso entre series: {{ $p['rest'] }}</p>
                         <div class="grid">
-                            @foreach ($p['reps'] as $i => $reps)
+                            @foreach (($progression['pushups'][$day] ?? $p['reps']) as $i => $reps)
                                 <div>
                                     <label for="push-{{ $day }}-{{ $i }}">Serie {{ $i + 1 }} · objetivo {{ $reps }}</label>
                                     <input type="number" min="0" max="100" name="pushups[{{ $i }}]" id="push-{{ $day }}-{{ $i }}" value="{{ old("pushups.$i", $reps) }}" data-orig="{{ $reps }}">
                                 </div>
                             @endforeach
                         </div>
-                        <p class="muted">Registrá las repeticiones reales. No agregues repeticiones cortas al final si perdés la técnica.</p>
+                        <p class="muted">Registrá las repeticiones reales. El próximo objetivo es el promedio de tus últimas 3 sesiones (hacia arriba).</p>
                     </div>
 
                     @foreach ($keys as $key)
-                        @php $e = $exercises[$key]; @endphp
+                        @php $e = $exercises[$key]; $advice = $progression['exercises'][$key] ?? null; @endphp
                         <div class="card">
                             <div class="exercise">
                                 <div class="art">@include('partials.exercise-icon')</div>
@@ -59,14 +59,24 @@
                                     <div class="muted">{{ $e['sets'] }} series · {{ $e['reps'] }} reps · {{ $e['rest'] }}s descanso</div>
                                 </div>
                             </div>
+                            @if ($advice)
+                                <div class="muted" style="margin-top:8px">
+                                    <strong style="color:var(--ink)">Objetivo sugerido:</strong>
+                                    {{ $advice['reps'] }} reps por serie · {{ $advice['sets'] }} series
+                                    @if ($advice['weight_kg'] !== null)
+                                        · {{ number_format($advice['weight_kg'], 1, ',', '') }} kg
+                                    @endif
+                                    <span class="pill" style="margin-left:4px">{{ $advice['has_history'] ? 'promedio 3 sesiones' : 'plan inicial' }}</span>
+                                </div>
+                            @endif
                             <div class="grid">
                                 <div>
                                     <label for="w-{{ $day }}-{{ $key }}">Peso total (kg)</label>
-                                    <input type="number" step="0.5" min="0" max="500" name="exercises[{{ $key }}][weight_kg]" id="w-{{ $day }}-{{ $key }}" placeholder="Ej. 4" value="{{ old("exercises.$key.weight_kg") }}">
+                                    <input type="number" step="0.5" min="0" max="500" name="exercises[{{ $key }}][weight_kg]" id="w-{{ $day }}-{{ $key }}" placeholder="Ej. 4" value="{{ old("exercises.$key.weight_kg", $advice['weight_kg'] ?? '') }}">
                                 </div>
                                 <div>
                                     <label for="r-{{ $day }}-{{ $key }}">Reps por serie</label>
-                                    <input type="number" min="0" max="200" name="exercises[{{ $key }}][reps]" id="r-{{ $day }}-{{ $key }}" placeholder="Ej. 12" value="{{ old("exercises.$key.reps") }}">
+                                    <input type="number" min="0" max="200" name="exercises[{{ $key }}][reps]" id="r-{{ $day }}-{{ $key }}" placeholder="Ej. 12" value="{{ old("exercises.$key.reps", $advice['reps'] ?? '') }}">
                                 </div>
                                 <div>
                                     <label for="s-{{ $day }}-{{ $key }}">Series completadas</label>
